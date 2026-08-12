@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S.E.T. — Student Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Top App Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="avatar" aria-hidden="true"></div>
+      <h1>S.E.T.</h1>
+    </div>
+    <button class="icon-btn" aria-label="Notifications">
+      <span class="material-symbols-outlined">notifications</span>
+    </button>
+  </div>
+</header>
+
+<!-- Views -->
+<main class="app-main">
+
+  <!-- ===================== DASHBOARD VIEW ===================== -->
+  <section id="view-dashboard" class="view">
+
+    <!-- Over-budget alert banner (hidden unless spending > budget) -->
+    <div id="alert-banner" class="alert-banner hidden">
+      <span class="material-symbols-outlined alert-icon">warning</span>
+      <div class="alert-text">
+        <h2>Warning: Daily Budget Exceeded!</h2>
+        <p id="alert-detail">You've spent <span id="alert-percent">0</span>% of your daily allowance.</p>
+      </div>
+    </div>
+
+    <!-- Daily Budget Card -->
+    <div class="card budget-card">
+      <div class="budget-card-header">
+        <span class="eyebrow">Daily Budget</span>
+        <button id="btn-edit-budget" class="icon-btn small" aria-label="Edit daily budget">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+      </div>
+
+      <!-- Display state -->
+      <div id="budget-display">
+        <div class="budget-amount">₱<span id="budget-amount-value">0.00</span></div>
+      </div>
+
+      <!-- Edit state (hidden by default) -->
+      <div id="budget-edit" class="hidden budget-edit-row">
+        <span class="peso-prefix">₱</span>
+        <input id="budget-input" type="number" step="0.01" min="0" placeholder="0.00" />
+        <button id="btn-save-budget" class="btn btn-primary">Save</button>
+        <button id="btn-cancel-budget" class="btn btn-ghost">Cancel</button>
+      </div>
+
+      <div class="budget-progress-wrap">
+        <div class="budget-progress-labels">
+          <span id="budget-progress-percent">0% used</span>
+          <span id="budget-progress-note"></span>
+        </div>
+        <div class="progress-track">
+          <div id="budget-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Today's Spending</span>
+        <span class="stat-value" id="stat-spending">₱0.00</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Remaining Today</span>
+        <span class="stat-value" id="stat-remaining">₱0.00</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Transactions Today</span>
+        <span class="stat-value" id="stat-count">0</span>
+      </div>
+    </div>
+
+    <!-- Spending by Category -->
+    <div class="card chart-card">
+      <h3>Spending by Category</h3>
+      <div class="chart-wrap">
+        <canvas id="category-chart" width="220" height="220"></canvas>
+        <div class="chart-center">
+          <span class="chart-center-label">Total Spent</span>
+          <span class="chart-center-value" id="chart-total">₱0</span>
+        </div>
+      </div>
+      <ul id="category-legend" class="legend"></ul>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card transactions-card">
+      <div class="card-header-row">
+        <h3>Recent Transactions</h3>
+      </div>
+      <ul id="transaction-list" class="transaction-list">
+        <!-- populated by app.js -->
+      </ul>
+      <p id="transactions-empty" class="empty-note hidden">No expenses logged yet — add your first one below.</p>
+    </div>
+
+  </section>
+
+  <!-- ===================== TRENDS VIEW (placeholder) ===================== -->
+  <section id="view-trends" class="view hidden">
+    <div class="card">
+      <h3>Trends</h3>
+      <p class="empty-note">Category breakdown and spending tips are coming next.</p>
+    </div>
+  </section>
+
+  <!-- ===================== PROFILE VIEW ===================== -->
+  <section id="view-profile" class="view hidden">
+
+    <!-- Identity -->
+    <div class="card profile-identity">
+      <div class="profile-avatar" aria-hidden="true"></div>
+      <div>
+        <h2 id="profile-name" class="profile-name">Student</h2>
+        <span class="profile-sub">S.E.T. member</span>
+      </div>
+    </div>
+
+    <!-- Expense Summary -->
+    <div class="card">
+      <h3>Expense Summary</h3>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="stat-label">This Month</span>
+          <span class="stat-value" id="summary-month-total">₱0.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="stat-label">Avg. Daily Spend</span>
+          <span class="stat-value" id="summary-avg-daily">₱0.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="stat-label">Highest Spending Day</span>
+          <span class="stat-value" id="summary-highest-day">—</span>
+        </div>
+        <div class="summary-item">
+          <span class="stat-label">Days Under Budget</span>
+          <span class="stat-value" id="summary-under-budget-streak">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings shortcut -->
+    <div class="card settings-row">
+      <div>
+        <h3 style="margin:0;">Daily Budget</h3>
+        <span class="profile-sub" id="profile-budget-readout">₱0.00 / day</span>
+      </div>
+      <button id="btn-profile-edit-budget" class="btn btn-ghost">Edit</button>
+    </div>
+
+    <!-- SDLC Overview (capstone deliverable) -->
+    <div class="card sdlc-card">
+      <h3>Project SDLC Overview</h3>
+      <p class="profile-sub" style="margin-bottom: var(--space-md); display:block;">
+        A living summary of S.E.T.'s development lifecycle for the capstone deliverable.
+      </p>
+      <ol id="sdlc-list" class="sdlc-list">
+        <li class="sdlc-phase" data-phase="planning">
+          <span class="sdlc-marker">1</span>
+          <div>
+            <h4>Planning &amp; Requirements</h4>
+            <p>Defined core features: expense logging, daily budget, alerts, category breakdown, transaction history.</p>
+          </div>
+        </li>
+        <li class="sdlc-phase" data-phase="design">
+          <span class="sdlc-marker">2</span>
+          <div>
+            <h4>Design</h4>
+            <p>Dark-theme UI system designed in Stitch, translated into a vanilla HTML/CSS/JS component structure.</p>
+          </div>
+        </li>
+        <li class="sdlc-phase" data-phase="development">
+          <span class="sdlc-marker">3</span>
+          <div>
+            <h4>Development</h4>
+            <p>Building the dashboard, add-expense flow, and now Trends/Profile views. Backend: Supabase (pending setup).</p>
+          </div>
+        </li>
+        <li class="sdlc-phase" data-phase="testing">
+          <span class="sdlc-marker">4</span>
+          <div>
+            <h4>Testing</h4>
+            <p>Not started yet.</p>
+          </div>
+        </li>
+        <li class="sdlc-phase" data-phase="deployment">
+          <span class="sdlc-marker">5</span>
+          <div>
+            <h4>Deployment &amp; Maintenance</h4>
+            <p>Not started yet.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Add Expense Modal -->
+<div id="add-expense-modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Add Expense</h2>
+      <button id="btn-close-modal" class="icon-btn" aria-label="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form id="expense-form">
+      <div class="field">
+        <label for="input-amount">Amount</label>
+        <div class="input-with-prefix">
+          <span class="peso-prefix">₱</span>
+          <input id="input-amount" type="number" step="0.01" min="0" placeholder="0.00" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-item">What did you buy?</label>
+        <input id="input-item" type="text" placeholder="e.g. Iced Latte" required />
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <div class="category-chips" id="category-chips">
+          <button type="button" class="chip" data-category="Food">
+            <span class="material-symbols-outlined">restaurant</span>
+            Food
+          </button>
+          <button type="button" class="chip" data-category="Academics">
+            <span class="material-symbols-outlined">school</span>
+            Academics
+          </button>
+          <button type="button" class="chip" data-category="Transport">
+            <span class="material-symbols-outlined">directions_car</span>
+            Transport
+          </button>
+          <button type="button" class="chip" data-category="Wants">
+            <span class="material-symbols-outlined">shopping_bag</span>
+            Wants
+          </button>
+        </div>
+        <input type="hidden" id="input-category" required />
+      </div>
+
+      <div class="field">
+        <label for="input-date">Date</label>
+        <div class="input-with-prefix">
+          <span class="material-symbols-outlined prefix-icon">calendar_today</span>
+          <input id="input-date" type="date" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <span class="material-symbols-outlined">add</span>
+        Add Expense
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home" aria-label="Home">
+    <span class="material-symbols-outlined">home</span>
+  </button>
+  <button class="nav-item" data-nav="trends" aria-label="Trends">
+    <span class="material-symbols-outlined">trending_up</span>
+  </button>
+  <button id="btn-open-modal" class="nav-item nav-item-add" aria-label="Add Expense">
+    <span class="material-symbols-outlined">add_circle</span>
+  </button>
+  <button class="nav-item" data-nav="profile" aria-label="Profile">
+    <span class="material-symbols-outlined">person</span>
+  </button>
+</nav>
+
+<!-- Chart.js (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<!-- Supabase JS client (CDN) — configure keys in app.js when backend is set up -->
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
